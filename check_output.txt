@@ -1,0 +1,96 @@
+==============================================================================
+SUITE 1: 3+1d CUBIC WALKER-WANG CLUB-SANDWICH COMMUTATIVITY & B1 GAP CHECK
+==============================================================================
+  [PASS] A1: Z2 SWSSB Rep(Z2)_q     | qudits= 90 | gens=108 | pairs=  5778 | max_err=0.0e+00 | [Ug,S]=0
+  [PASS] A2: Z2 Weak SSB Vec        | qudits= 36 | gens= 54 | pairs=  1431 | max_err=0.0e+00 | [Ug,S]=0
+  [PASS] A3: Type-I Rep(Z4)         | qudits= 90 | gens=108 | pairs=  5778 | max_err=0.0e+00 | [Ug,S]=0
+  [PASS] B1: Pure SPT TC            | qudits=144 | gens=162 | pairs= 13041 | max_err=0.0e+00 | [Ug,S]=0
+  [PASS] B2: Type-III <q,M>         | qudits=144 | gens=162 | pairs= 13041 | max_err=0.0e+00 | [Ug,S]=0
+  [PASS] C:  Fermion Rep(Z4,z)      | qudits= 90 | gens=108 | pairs=  5778 | max_err=0.0e+00 | [Ug,S]=0
+  [PASS] C2: Pure eCm Z(Vec_Z4)     | qudits=144 | gens=162 | pairs= 13041 | max_err=0.0e+00 | [Ug,S]=0
+  Total stabilizer generator pairs verified on 3x3x[0..4]: 57,888 (all 0.0e+00)
+
+  B1 (Pure Trivial SPT) Local-Ancilla / Zero-Topological-Gap Check:
+  [PASS] B1 (3x3, L1=2, L2=4): N=144, free_qubits=18, Ug_in_S=True, TOPOLOGICAL_GAP=0
+  [PASS] B1 (4x4, L1=2, L2=4): N=256, free_qubits=32, Ug_in_S=True, TOPOLOGICAL_GAP=0
+
+==============================================================================
+SUITE 2: EXACT DENSE COLLAPSED-SLAB DENSITY MATRICES (2x1 SLAB)
+==============================================================================
+  [PASS] A1: Z2 SWSSB Rep(Z2)_q (H=Z2,N=1)   | dim=  64 rk= 4.0 | weak=0.0e+00 strong=0.707 Tr(Ug)=+0.00 C_lin=0.00 C_R2=1.00
+  [PASS] A2: Z2 Weak SSB Vec (H=1,N=1)       | dim=   4 rk= 2.0 | weak=0.0e+00 strong=1.000 Tr(Ug)=+0.00 C_lin=1.00 C_R2=1.00
+  [PASS] A3: Type-I Rep(Z4) (H=Z2,N=1)       | dim=1024 rk=32.0 | weak=0.0e+00 strong=0.250 Tr(Ug)=+0.00 C_lin=0.00 C_R2=1.00
+  [PASS] B1: Pure SPT TC (H=Z2,N=Z2)         | dim=1024 rk=16.0 | weak=0.0e+00 strong=0.000 Tr(Ug)=+1.00 C_lin=0.00 C_R2=-0.00
+  [PASS] C:  Fermion Rep(Z4,z) (H=Z2,N=1)    | dim=1024 rk=32.0 | weak=0.0e+00 strong=0.250 Tr(Ug)=+0.00 C_lin=0.00 C_R2=1.00
+
+==============================================================================
+SUITE 3: EMERGENT ANYONS, LEVIN-WEN T-JUNCTION SPINS, BRAIDING & TYPE-I/III
+==============================================================================
+  Model A3 Rep(Z4) (5x5x[0..4]):
+    [PASS] s=(1,): closed loops in Comm(S), Wp==Bxy*Av^-1 in S_keep, theta_LW=+1.0, open_endpts=[('Av', (0, 2, 2)), ('Av', (3, 2, 2))]
+  Model B1 Pure SPT TC (5x5x[0..4]):
+    [PASS] s=(1, 0): closed loops in Comm(S), Wp==Bxy*Av^-1 in S_keep, theta_LW=+1.0, open_endpts=[('Av', (0, 2, 2)), ('Av', (3, 2, 2))]
+  Model B2 Type-III <q,M> (5x5x[0..4]):
+    [PASS] s=(0, 2): closed loops in Comm(S), Wp==Bxy*Av^-1 in S_keep, theta_LW=+1.0, open_endpts=[('Av', (0, 2, 2)), ('Av', (3, 2, 2))]
+    [PASS] s=(1, 0): closed loops in Comm(S), Wp==Bxy*Av^-1 in S_keep, theta_LW=+1.0, open_endpts=[('Av', (0, 2, 2)), ('Av', (3, 2, 2))]
+  Model C  Fermion Rep(Z4,z) (5x5x[0..4]):
+    [PASS] s=(1,): closed loops in Comm(S), Wp==Bxy*Av^-1 in S_keep, theta_LW=-1.0, open_endpts=[('Av', (0, 2, 2)), ('Av', (3, 2, 2)), ('Bxy', (2, 1, 2)), ('Bxy', (4, 1, 2))]
+  Model C2 Pure eCm Z(Vec_Z4) (5x5x[0..4]):
+    [PASS] s=(1, 0): closed loops in Comm(S), Wp==Bxy*Av^-1 in S_keep, theta_LW=+1.0, open_endpts=[('Av', (0, 2, 2)), ('Av', (3, 2, 2))]
+    [PASS] s=(0, 2): closed loops in Comm(S), Wp==Bxy*Av^-1 in S_keep, theta_LW=+1.0, open_endpts=[('Av', (0, 2, 2)), ('Av', (3, 2, 2)), ('Bxy', (2, 1, 2)), ('Bxy', (4, 1, 2))]
+    [PASS] s=(1, 2): closed loops in Comm(S), Wp==Bxy*Av^-1 in S_keep, theta_LW=-1.0, open_endpts=[('Av', (0, 2, 2)), ('Av', (3, 2, 2)), ('Bxy', (2, 1, 2)), ('Bxy', (4, 1, 2))]
+    [PASS] Mutual braiding: S(e, m^2) = -1.0, S(e, psi) = -1.0
+
+  Type-I Half-Charge Fractionalization (W_open^2 * sheet(B_zx) == O_v0 O_v1):
+    [PASS] A3 Rep(Z4) e_tilde            : W_open^2 * sheet(Bzx) == O_v0 O_v1 | Ug O_v0 Ug^dag = -1.0 O_v0
+    [PASS] C  Fermion Rep(Z4,z) f_tilde  : W_open^2 * sheet(Bzx) == O_v0 O_v1 | Ug O_v0 Ug^dag = -1.0 O_v0
+    [PASS] C2 Pure eCm e=(1,0)           : W_open^2 * sheet(Bzx) == O_v0 O_v1 | Ug O_v0 Ug^dag = -1.0 O_v0
+
+  Type-III Symmetry Fractionalization on B2 (<q, M> subset Z(Vec_Z4)):
+    [PASS] Truncated V_g(R) = Ug(R) W_M(dR) Z_bdy(dR) in S_keep; (V_g(R))^2 == W_e(dR)
+    [PASS] Non-contractible symmetry defect wall squared: W_M(gamma_x)^2 == W_e(gamma_x) (e = M^2 in B1)
+
+==============================================================================
+SUITE 4: NON-INVERTIBLE SYMMETRY C = 2Rep(S_3) (GROUP BASIS & F+J BASIS)
+==============================================================================
+  [PASS] 2Rep(S3)->Rep(Z3): dim= 5832 rk= 9.0 comm=0.0e+00 | strong_P=0.0000 strong_E=0.8165 | Tr(D_P)=1.0000 Tr(D_E)=0.0000
+  [PASS] 2Rep(S3)->Rep(Z2): dim= 1728 rk= 4.0 comm=0.0e+00 | strong_P=0.7071 strong_E=0.7071 | Tr(D_P)=0.0000 Tr(D_E)=1.0000
+  [PASS] 2Rep(S3)->Rep(S3): dim=46656 rk=18.0 comm=0.0e+00 | strong_P=0.2722 strong_E=0.4907 | Tr(D_P)=0.3333 Tr(D_E)=0.3333
+  [PASS] 2Rep(S3)->Rep(1 ): dim=  216 rk= 1.0 comm=0.0e+00 | strong_P=0.0000 strong_E=0.0000 | Tr(D_P)=1.0000 Tr(D_E)=2.0000
+  [PASS] F+R+J non-simple functor (iota(E)=1+eta): Pentagon=4.4e-16, Hexagon=2.2e-16, E^2=1+P+E:3.1e-16, B_p^2=B_p:5.6e-17
+
+==============================================================================
+SUITE 5: ANOMALOUS 3+1d DOUGLAS-REUTTER 4-COCYCLE SLAB (2Vec_{Z2xZ2}^omega)
+==============================================================================
+  [PASS] omega(g1..g4)=(-1)^(a1 b2 b3 b4): d(omega)=0.0e+00, i_(1,0)(omega)((0,1)^3)=-1.0 (nontrivial!), omega|_H=+1
+  [PASS] A_v group law=0.0e+00, [A_v^h,A_w^k]=0.0e+00 (880 active -1 phases)
+  [PASS] Anomalous U_g group law=0.0e+00, [U_g,A_v^h]=0.0e+00 (160 non-on-site -1 phases)
+
+==============================================================================
+SUITE 6: STRONGLY Z2-SYMMETRIC LOCAL CHANNELS & FOLDED DOUBLED SLAB (L_diag)
+==============================================================================
+  [PASS] B1 (Pure SPT)            -> rho_A1^(0) (x) I/16 : err=1.87e-17 | C_lin=0.00, C_R2=1.00, [K_m,Ug]=0
+  [PASS] A3 (Type-I Rep(Z4))      -> rho_A1 (x) I/16     : err=0.00e+00 | C_lin=0.00, C_R2=1.00, [K_m,Ug]=0
+  [PASS] C  (Fermion Rep(Z4,z))   -> rho_A1 (x) I/16     : err=7.04e-17 | C_lin=0.00, C_R2=1.00, [K_m,Ug]=0
+  [PASS] Split-interface A2 -> A1 (disjoint z=1 dephasing): err=0.00e+00 | C_lin: 1.00 -> 0.00
+  [PASS] Folded doubled slab (L_diag): ||Tr_R(|Psi_canon><Psi_canon|) - rho_A1||_F     = 5.55e-17
+  [PASS] Folded doubled slab (L_diag): ||Tr_R(|Psi_even><Psi_even|)   - rho_A1^(0)||_F = 7.85e-17
+
+==============================================================================
+SUITE 7: LEVIN-GU NONTRIVIAL Z2 SPT (D = DOUBLE SEMION, F^{sss}_s=-1, theta=+i)
+==============================================================================
+  [PASS] Model LG (DS, 3x3x[0..4], 99 plaquettes): B_p^2=I:0.0e+00, B_p^dag=B_p:0.0e+00, [B_p,B_p']:0.0e+00 (143 active straddling moves)
+  [PASS] Automatic strong Z2 symmetry: prod B_xy(L1)^(s) == +U_g (err=0.0e+00)
+  [PASS] Levin-Gu SPT T-junction invariant: theta_s = +i (err=0.0e+00), theta_sbar = -i (err=0.0e+00), theta_s^2 = -1 (vs +1 in Trivial SPT B1)
+
+==============================================================================
+SUITE 8: 3D NON-ABELIAN (F,R,J) PRISMS, COLLAR-WEIGHT THM, ISING SET & 2Vec_S3
+==============================================================================
+  [PASS] 8a) 3D Rep(S3)->Rep(Z2) (F,R,J) prism (dim=224, 5 faces): idem=3.73e-15, herm=1.90e-15, max_comm=7.17e-16, rk=1.0
+  [PASS] 8b) Non-Abelian Collar-Weight Thm: ||E_alpha(rho_closed) - sum_e (prod d_e/36) Pi_e B_L Pi_e||_F = 6.02e-16
+  [PASS] 8c) 3D sVec->Ising (dim=24): idem=0.0e+00, max_comm=0.0e+00, rk=1.0 | e<->m SET Rep(Z2)->Ising x Ising_bar (dim=72): Pent=2.2e-16, Hex=1.2e-16, idem=4.44e-16, max_comm=0.00e+00, rk=1.0 (|Cent|=5->TC, |Flux|=4)
+  [PASS] 8d) Full 3D 2Vec_{S_3} slabs: Pure SPT (dim=1296, rk=1): comm=0.0e+00, strong_S3=0.0e+00 | SWSSB (H=S_3, N=Z_3, dim=5184, rk=4): weak_S3=0.0e+00, strong_Z3=0.0e+00, C_lin=0.00, C_R2=1.00
+
+==============================================================================
+ALL 8 VERIFICATION SUITES PASSED WITH EXACT PRECISION IN 29.30s.
+==============================================================================

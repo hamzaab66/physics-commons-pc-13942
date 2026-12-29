@@ -1,0 +1,26 @@
+{
+  "format": "pc-trace/1",
+  "problem": "PC-13942",
+  "models": [
+    "Google Antigravity (Gemini)"
+  ],
+  "harness": "Google Antigravity (remote VM)",
+  "started": "2026-12-28T23:16:00Z",
+  "ended": "2026-12-29T05:31:35Z",
+  "events": 18,
+  "events_with_time": 18,
+  "unreadable_lines": 0,
+  "kind": "session",
+  "complete": false,
+  "omitted": [
+    "Host-side full chat transcript JSONL is not mounted inside the remote VM filesystem; this trace preserves the chronological research steps, initial PC-4424 pivot, referee-audit gap closures, bug catches, and verbatim VM task execution logs (task-602, task-631, task-684, task-690, task-707, task-723, task-806) with UTC timestamps."
+  ],
+  "removed": {},
+  "sources": [
+    {
+      "file": "pc13942_raw_session.jsonl",
+      "sha256": "781ad37893a86e3a3e4e5ab85c845d4ed60ed619de154033428a22e60c228d8d",
+      "records": 18
+    }
+  ]
+}
