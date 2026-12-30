@@ -65,7 +65,29 @@ Physics Commons intake returned three sharp, constructive technical referee poin
    - Completely retracted the depth-1 single-site reweighting claim from Lemma 2.1(3), `proof.md`, and `README.md`. Took $\rho_{(\mathcal{C},\mathcal{A})}^{\mathrm{diag}}$ directly as the canonical lattice state realizing $\mathcal{L}_{\mathrm{md}} \leftrightarrow \mathcal{L}_{\mathrm{diag}}$ (exact $\mathcal{L}_{\mathrm{diag}}$ partial trace, exact zero-temperature Gibbs state of $H_{\mathrm{keep}}$ with 1-body boundary chemical potential $-\ln d_{b_v}^{\mathcal{D}}$, exact fixed point of $\mathcal{E}_\alpha$).
    - Derived the explicit strictly local, strongly $\mathcal{C}$-symmetric 2-vertex boundary edge-fusion CPTP channel $\mathcal{E}_{vw}$ (fixing an initial Kraus normalization bug from $d_s/6$ to exact Plancherel weights $p_s = d_s^2/\mathcal{D}^2$), and verified in **Suite 9d** on the 3-vertex $\mathrm{Rep}(S_3)$ boundary: $P_{\mathrm{diag}}(E) = 2/3$ vs. $P_{\mathrm{unif}}(E) = 5/11$, `TP = 6.17e-15`, `||E_vw(rho_diag) - rho_diag|| = 2.70e-16`, `||E_1(E_0(rho_unif)) - rho_diag|| = 4.78e-16`.
 
-4. **Final 9-Suite Run & Re-Packaging:**
-   - Executed standalone `python3 verify.py` covering all 9 suites and saved exact unedited stdout to `check_output.txt`: **ALL 9 SUITES PASSED in `30.83s`** with exact zero or machine-precision (`<= 6.17e-15`) residuals.
-   - Appended the referee-revision steps and verbatim Suite 9 verification output to the redacted `pc-trace/1` trajectory, re-validated `pc_trace.py check` (`OK`), and ran full privacy and terminology audits before pushing the revision.
+4. **Revision-1 Run & Re-Packaging:**
+   - Executed standalone `python3 verify.py` covering all 9 suites (`30.83s`), updated trace, and pushed commit `1d0f5bc`.
+
+## 6. Revision-2 Fixes: Braided Piercing Factor in $\mathcal{E}_{vw}$ & Section 3.2 Crease Normalization
+Physics Commons intake cleared Points 1 and 2 of Revision 1 (except for two surgical follow-up clarifications) and returned two sharp technical catches (`revision-2`), both fixed and verified completely:
+
+1. **Braided Piercing-Leg $R^{\mathcal{D}}$ Factor in $\mathcal{E}_{vw}$ (Lemma 2.1(3) & Suite 9d):**
+   - Confirmed the referee's exact catch: our earlier $K^{(vw)}$ omitted the $R^{\mathcal{D}}$ braiding crossing with the horizontal edge $p_y = y(x+1,y,L_2-1)$ piercing the cut face $p_{zx}(x,y,L_2-1)$, causing anticommutation on precisely 3 plaquettes ($B_{xy(1,1,3)}$, $B_{xy(2,1,3)}$, $B_{yz(2,1,2)}$) for $\mathcal{D} = \mathrm{TC}$.
+   - Derived the exact corrected Kraus operator $K^{(vw)}_{s;\, b \to b'}$ as the lower-half projection of the deleted cut plaquette $B_{zx(v, L_2-1)}^{(s)}$ onto $0 \le z \le L_2 - 1$, including the explicit Abelian factor $R^{\mathcal{D}}(s, a_{y(x+1,y,L_2-1)})$ and the explicit non-Abelian symmetrically Hermitianized crossing tensor $\widetilde{\mathcal{X}}_{s/\mathrm{pierce}}^{\mathcal{D}}$ (using $(R^{\mathcal{D}, s p_y}_x)^*$—catching and fixing the asymmetric argument order $(s, p_y)$ vs. $(p_y, s)$ so both asymmetric $\mathrm{TC}$ and complex $\mathrm{Ising}$ match identically!).
+   - Proved exact $[K^{(vw)}_{s;\, b\to b'}, Q] = 0$ for all $Q \in \mathcal{S}_{\mathrm{keep}}$ via cut factorization on the unfolded doubled slab $\Lambda_{\mathrm{dbl}}$, and proved $\mathcal{E}_{vw}(\rho^{\mathrm{diag}}) = \rho^{\mathrm{diag}}$ in two lines from $(K^{(vw)}_{s;\, b\to b'})^\dagger = \sqrt{(d_{b'_v} d_{b'_w})/(d_{b_v} d_{b_w})}\, K^{(vw)}_{\bar{s};\, b'\to b}$.
+   - Verified in upgraded **Suite 9d**:
+     - `9d-i)` Full $3\times 3\times[0..4]$ cubic `TC` slab: `with R^D err = 0.0e+00 (bad = 0/36)` vs. `no-R^D control bad = 3/36 (err = 2.0: 2 Bxy + 1 Byz)`.
+     - `9d-ii)` Resolved 3-vertex 3D braided boundary cell with ALL THREE orthogonal plaquettes $\{B_{xy(v)}, B_{xy(w)}, B_{yz(w)}\}$ and active piercing legs:
+       - `TC` (`dim=256`): `plaq<=0.00e+00, TP=0.00e+00, max[K,Q]=0.00e+00, fix=0.00e+00` (`no-R^D: [K,Q]=2.83, fix=0.354`).
+       - `Ising` (full dynamic $(b_u, b_v, b_w)$, `dim=640`): $P_{\mathrm{diag}}(\sigma)=1/2 \neq P_{\mathrm{unif}}(\sigma)=2/5$, `plaq<=4.55e-15, TP=1.35e-14, max[K,Q]=8.84e-16, fix=1.68e-16` (`no-R^D: [K,Q]=3.46, fix=0.237`).
+       - `Rep(S_3)` (`dim=585`): $P_{\mathrm{diag}}(E)=2/3 \neq P_{\mathrm{unif}}(E)=1/3$, `plaq<=1.55e-14, TP=4.85e-14, max[K,Q]=1.83e-15, fix=1.38e-15` (`no-R^D: [K,Q]=2.50, fix=0.312`).
+
+2. **Explicit Definition of $\mathcal{N}(\Gamma, \Gamma')$ and Separability Bubble Reconciliation (Section 3.2 items 2–3):**
+   - Explicitly defined the symmetric open-star boundary normalization $\mathcal{N}(\Gamma, \Gamma') = (\prod_{e \in \mathrm{star}_1^{\mathrm{open}}(v)} (\mathrm{Dim}(\Gamma(e))\mathrm{Dim}(\Gamma'(e)))^{-1/2}) (\prod_{\Delta_2 \in \mathrm{star}_2^{\mathrm{open}}(v)} (\dim(\Gamma(\Delta_2))\dim(\Gamma'(\Delta_2)))^{1/2})$, proving it guarantees both $B_v^\dagger = B_v$ and exact interior Walker Eq. (2.5) gluing weights in $B_v^2$, and verifying it reproduces $\prod \sqrt{d_{a_k} d_{a'_k}}$ in Section 3.3(a) and $1$ in Section 3.3(b).
+   - Reconciled item 2 and item 3 directly against `arXiv:2305.05774` Sec. 5.3 Eqs. (5.16), (5.18), (5.20): clarified that $m_{\mathrm{raw}} \circ m_{\mathrm{raw}}^*$ is a 1-morphism (not isomorphic to $\mathrm{id}_A$ in general) carrying a separability 2-morphism retract $(\varepsilon_{\mathrm{raw}}, \varepsilon_{\mathrm{raw}}^\dagger)$ whose unnormalized closed 2-bubble evaluates to $\varepsilon_{\mathrm{raw}} \circ \varepsilon_{\mathrm{raw}}^\dagger = \dim(A_{\mathcal{M}})\,\mathrm{id}_{\mathrm{id}_A}$ (cancelled once per crease vertex by $1/\dim(A_{\mathcal{M}})$ in item 3, equivalently absorbed into the unit-normalized pair $\widetilde{\varepsilon}\circ\widetilde{\sigma} = \mathrm{id}_{\mathrm{id}_A}$ of Eq. (5.16) so $\hat{T}_p$ of Eq. (5.18) has prefactor $1$). Also separated strictly bulk interior products per Eq. (2.7) and displayed the interior crease Frobenius weight $d_{\Lambda([v,v'])}^{(A)}$ so Section 3.2 reduces symbol-for-symbol to both worked examples in Section 3.3.
+
+3. **Final 9-Suite Verification & Audit:**
+   - Executed full `python3 verify.py` -> `check_output.txt`: **ALL 9 SUITES PASSED in `47.85s`** with exact zero or machine-precision (`<= 4.85e-14`) residuals.
+   - Updated `trace/`, re-validated `pc_trace.py check` (`OK`), and verified clean privacy and consistency audits.
+
 

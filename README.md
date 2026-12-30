@@ -28,7 +28,7 @@ We rigorously verify on the lattice (Theorems 3–4) that collapsing the slab yi
   6. Suite 6: Strongly $\mathbb{Z}_2$-symmetric local CPTP channels (`B1->A1^(0)`, `A3->A1`, `C->A1`, split `A2->A1`) and folded doubled-slab $\mathcal{L}_{\mathrm{diag}}$ partial trace.
   7. Suite 7: Nontrivial-$F$ Levin–Gu $\mathbb{Z}_2$ SPT (`Model LG`, $\mathcal{D} = \mathrm{DS}$, $F^{sss}_s = -1$, $R(s,s) = +i$) on $3\times 3\times[0..4]$ (99 plaquettes, $\prod B_{xy(L_1)}^{(s)} = +U_g$, 6-operator T-junction $\theta_s = +i, \theta_s^2 = -1$).
   8. Suite 8: Full 3D trivalent non-Abelian $(F, R, J)$ interface prisms (`Rep(S_3)->Rep(Z_2)` dim 224, chiral `sVec->Ising` dim 24, bosonic $e \leftrightarrow m$ SET `Rep(Z_2)->Ising x Ising_bar` dim 72), Non-Abelian Collar-Weight Theorem (`6.02e-16`), and full 3D $\mathbf{2Vec}_{S_3}$ slabs (Pure SPT dim 1296 & partial SWSSB $H=S_3, N=\mathbb{Z}_3$ dim 5184).
-  9. Suite 9: Interlocking horizontal & straddling crossing cells with explicit $R^{\mathcal{D}}$ piercing factors (`sVec->Ising`, `Rep(Z_2)->Ising x Ising_bar`, `Rep(S_3)->Rep(Z_2)`, `Rep(S_3)->Rep(S_3)` + no-$R^{\mathcal{D}}$ negative controls), adjacent straddling $B_{zx}$ & $B_{yz}$ with $R^{\mathcal{B}_1}$ crossings (`Rep(S_3)->Rep(Z_2)` + no-$R^{\mathcal{B}_1}$ control), worked Douglas–Reutter crease examples (non-group $A_{\mathcal{M}} = \mathrm{Ising}$ in $\mathbf{2Vec}_{\mathbb{Z}_2}$ on $K_4$ & anomalous $\omega'|_H = d\eta \not\equiv 1$ with $\eta = i^{a_1 a_2 a_3}$ + no-$\eta$ control), and local 2-vertex boundary edge-fusion CPTP channel $\mathcal{E}_{vw}$ on $\mathrm{Rep}(S_3)$.
+  9. Suite 9: Interlocking horizontal & straddling crossing cells with explicit $R^{\mathcal{D}}$ piercing factors (`sVec->Ising`, `Rep(Z_2)->Ising x Ising_bar`, `Rep(S_3)->Rep(Z_2)`, `Rep(S_3)->Rep(S_3)` + no-$R^{\mathcal{D}}$ negative controls), adjacent straddling $B_{zx}$ & $B_{yz}$ with $R^{\mathcal{B}_1}$ crossings (`Rep(S_3)->Rep(Z_2)` + no-$R^{\mathcal{B}_1}$ control), worked Douglas–Reutter crease examples (non-group $A_{\mathcal{M}} = \mathrm{Ising}$ in $\mathbf{2Vec}_{\mathbb{Z}_2}$ on $K_4$ & anomalous $\omega'|_H = d\eta \not\equiv 1$ with $\eta = i^{a_1 a_2 a_3}$ + no-$\eta$ control), and corrected local 2-vertex boundary CPTP channel $\mathcal{E}_{vw}$ WITH explicit $R^{\mathcal{D}}$ piercing crossing verified on both the full $3\times 3\times[0..4]$ cubic Toric Code slab (all 36 boundary-layer $\mathcal{S}_{\mathrm{keep}}$ plaquettes) and resolved 3-vertex 3D braided boundary cells (`TC`, full dynamic `Ising`, and `Rep(S_3)` + load-bearing no-$R^{\mathcal{D}}$ negative controls).
 - [`check_output.txt`](./check_output.txt) — Exact unedited stdout of running `python3 verify.py`.
 - [`log.md`](./log.md) — Chronological research, gap-closure, referee-revision, and verification log.
 - [`trace/`](./trace/) — Redacted `pc-trace/1` trajectory of the autonomous derivation and verification session.
@@ -41,7 +41,7 @@ Requires Python 3.8+, `numpy`, and `scipy`:
 python3 verify.py
 ```
 
-All 9 suites pass deterministically in ~31 seconds with exact zero (`0.0e+00`) or machine-precision (`<= 6.17e-15`) residuals.
+All 9 suites pass deterministically in ~48 seconds with exact zero (`0.0e+00`) or machine-precision (`<= 4.85e-14`) residuals.
 
 ## Sources Used
 

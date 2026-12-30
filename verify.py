@@ -47,9 +47,11 @@ Suites verified (all deterministic, zero external data dependencies beyond NumPy
            (9c) Worked Douglas-Reutter crease evaluation Z_{C~, A_M}: (i) non-group separable
                 2-algebra A_M = Ising in 2Vec_{Z2} on K_4 (dim=72, 6 adjacent pairs);
                 (ii) anomalous 2Vec_{Z2xZ2}^omega with load-bearing non-cocycle omega|_H = d(eta) != 1;
-           (9d) Exact non-Abelian boundary comparison (P_diag(E)=2/3 vs P_unif(E)=5/11) and exact
-                local 2-vertex edge-fusion CPTP channel E_{vw} preserving rho^{diag} and driving
-                rho^{unif} -> rho^{diag} on 3- and 4-vertex Rep(S_3) boundaries.
+           (9d) Corrected local 2-vertex boundary CPTP channel E_{vw} WITH explicit R^D piercing crossing:
+                (i) full 3x3x[0..4] 3D cubic TC slab verifying [K^(vw), Q]=0 across all 36 S_keep plaquettes
+                (vs. 3 anticommuting plaquettes without R^D); (ii) resolved 3-vertex 3D braided boundary cells
+                with {B_xy(v), B_xy(w), B_yz(w)} and piercing legs for D = TC, Ising (full dynamic b_u,b_v,b_w),
+                and Rep(S_3), verifying TP, [K^(vw), Q]=0, and E_{vw}(rho^{diag}) = rho^{diag} (+ no-R^D controls).
 """
 
 import itertools
@@ -2255,79 +2257,310 @@ def run_suite_9():
         f"| no-eta control: grp={res_eta[0][0]:.1e}, comm={res_eta[0][1]:.1e}"
     )
 
-    # 9d. Non-Abelian boundary comparison (rho^diag vs rho^unif) & local 2-vertex edge-fusion CPTP channel E_{vw}
-    L_states = [
-        (a0, a1, a2, e0, e1, e2)
-        for a0, a1, a2, e0, e1, e2 in itertools.product([0, 1, 2], repeat=6)
-        if N_s3(a2, a0, e0) and N_s3(a0, a1, e1) and N_s3(a1, a2, e2)
-    ]
-    L2i = {s: i for i, s in enumerate(L_states)}
-    dimL = len(L_states)
-    BL = np.zeros((dimL, dimL))
-    for s in [0, 1, 2]:
-        for col, st in enumerate(L_states):
-            a_old, e_fix = st[0:3], st[3:6]
-            for a_new in itertools.product([0, 1, 2], repeat=3):
-                st2 = a_new + e_fix
-                if st2 not in L2i:
-                    continue
-                val = 1.0
-                for k in range(3):
-                    val *= F_s3.get((s, a_old[k], e_fix[k], a_new[(k - 1) % 3], a_new[k], a_old[(k - 1) % 3]), 0.0)
-                BL[L2i[st2], col] += d_s3[s] * val / 6.0
+    # 9d. Corrected local 2-vertex boundary CPTP channel E_vw WITH explicit R^D piercing crossing
+    #     (i) Full 3x3x[0..4] 3D cubic Toric Code slab: verify all 36 boundary-layer plaquettes in S_keep
+    Lx_c, Ly_c, L2_c = 3, 3, 4
+    rng_c = np.random.default_rng(42)
+    R_tc_bit = lambda a, b: -1.0 if (a[0] & b[1]) else 1.0
 
-    rho_unif = BL / np.trace(BL)
-    rho_diag = np.zeros_like(BL)
-    Z_diag = 0.0
-    for es in sorted(set(st[3:] for st in L_states)):
-        idxs = [L2i[st] for st in L_states if st[3:] == es]
-        blk = BL[np.ix_(idxs, idxs)]
-        rk = np.trace(blk)
-        if rk > 0.5:
-            w = d_s3[es[0]] * d_s3[es[1]] * d_s3[es[2]]
-            rho_diag[np.ix_(idxs, idxs)] = w * blk
-            Z_diag += w * rk
-    rho_diag /= Z_diag
-    p_diag_E = sum(rho_diag[i, i] for i, st in enumerate(L_states) if st[3] == 2)
-    p_unif_E = sum(rho_unif[i, i] for i, st in enumerate(L_states) if st[3] == 2)
-    assert abs(p_diag_E - 2.0 / 3.0) < 1e-12 and abs(p_unif_E - 5.0 / 11.0) < 1e-12
+    def tc_Bxy(st, x, y, z, s):
+        xp, yp = (x + 1) % Lx_c, (y + 1) % Ly_c
+        ph = R_tc_bit(st[('z', x, y, z)], s) * (R_tc_bit(s, st[('z', xp, yp, z - 1)]) if z > 0 else 1.0)
+        st2 = dict(st)
+        for k in [('x', x, y, z), ('y', xp, y, z), ('x', x, yp, z), ('y', x, y, z)]:
+            st2[k] = (st2[k][0] ^ s[0], st2[k][1] ^ s[1])
+        return ph, st2
 
-    chs = []
-    max_tp = 0.0
-    max_fix = 0.0
-    for kf in range(3):
-        k, kp, km = kf, (kf + 1) % 3, (kf - 1) % 3
-        kraus = []
-        for s in [0, 1, 2]:
-            for ek, ekp, ek2, ekp2 in itertools.product([0, 1, 2], repeat=4):
-                if not (N_s3(ek, s, ek2) and N_s3(ekp, s, ekp2)):
-                    continue
-                M = np.zeros((dimL, dimL))
-                for col, st in enumerate(L_states):
-                    a, e = list(st[:3]), list(st[3:])
-                    if e[k] != ek or e[kp] != ekp:
-                        continue
-                    for ak_p in [0, 1, 2]:
-                        a_n = list(a); a_n[k] = ak_p
-                        e_n = list(e); e_n[k] = ek2; e_n[kp] = ekp2
-                        st2 = tuple(a_n + e_n)
-                        if st2 not in L2i:
-                            continue
-                        M[L2i[st2], col] = F_s3.get((a[k], s, ek2, a[km], ak_p, ek), 0.0) * F_s3.get((a[kp], ekp, s, ak_p, a[k], ekp2), 0.0)
-                kraus.append(np.sqrt((d_s3[s] * d_s3[ek2]) / (6.0 * d_s3[ek])) * M)
-        max_tp = max(max_tp, float(np.linalg.norm(sum(K.T @ K for K in kraus) - np.eye(dimL))))
-        max_fix = max(max_fix, float(np.linalg.norm(sum(K @ rho_diag @ K.T for K in kraus) - rho_diag)))
-        chs.append(kraus)
+    def tc_Bzx(st, x, y, z, s):
+        xp, ym = (x + 1) % Lx_c, (y - 1) % Ly_c
+        ph = R_tc_bit(st[('y', x, ym, z + 1)], s) * R_tc_bit(s, st[('y', xp, y, z)])
+        st2 = dict(st)
+        for k in [('z', x, y, z), ('x', x, y, z + 1), ('z', xp, y, z), ('x', x, y, z)]:
+            st2[k] = (st2[k][0] ^ s[0], st2[k][1] ^ s[1])
+        return ph, st2
 
-    r_after = rho_unif.copy()
-    for kf in [0, 1]:
-        r_after = sum(K @ r_after @ K.T for K in chs[kf])
-    err_3v = float(np.linalg.norm(r_after - rho_diag))
-    assert max_tp < 1e-13 and max_fix < 1e-14 and err_3v < 1e-14
+    def tc_Byz(st, x, y, z, s):
+        xm, yp = (x - 1) % Lx_c, (y + 1) % Ly_c
+        ph = R_tc_bit(st[('x', xm, y, z + 1)], s) * R_tc_bit(s, st[('x', x, yp, z)])
+        st2 = dict(st)
+        for k in [('y', x, y, z), ('z', x, yp, z), ('y', x, y, z + 1), ('z', x, y, z)]:
+            st2[k] = (st2[k][0] ^ s[0], st2[k][1] ^ s[1])
+        return ph, st2
+
+    def tc_Kvw(st, x, y, s, with_R=True):
+        z = L2_c - 1
+        xp = (x + 1) % Lx_c
+        ph = R_tc_bit(s, st[('y', xp, y, z)]) if with_R else 1.0
+        st2 = dict(st)
+        for k in [('z', x, y, z), ('z', xp, y, z), ('x', x, y, z)]:
+            st2[k] = (st2[k][0] ^ s[0], st2[k][1] ^ s[1])
+        return ph, st2
+
+    S_keep_tc = []
+    for x, y in itertools.product(range(Lx_c), range(Ly_c)):
+        S_keep_tc.extend([('Bxy', x, y, L2_c - 2), ('Bxy', x, y, L2_c - 1), ('Bzx', x, y, L2_c - 2), ('Byz', x, y, L2_c - 2)])
+    st_tc0 = {
+        (dd, x, y, z): (int(rng_c.integers(0, 2)), int(rng_c.integers(0, 2)))
+        for dd in ('x', 'y', 'z') for x in range(Lx_c) for y in range(Ly_c) for z in range(L2_c)
+    }
+    tc_bad_counts = {}
+    tc_max_errs = {}
+    for with_R in (False, True):
+        n_bad = 0
+        m_err = 0.0
+        for pname, px, py, pz in S_keep_tc:
+            fn = {'Bxy': tc_Bxy, 'Bzx': tc_Bzx, 'Byz': tc_Byz}[pname]
+            worst = 0.0
+            for s in [(1, 0), (0, 1), (1, 1)]:
+                for t in [(1, 0), (0, 1), (1, 1)]:
+                    p1, s1 = tc_Kvw(st_tc0, 1, 1, s, with_R=with_R)
+                    p2, _ = fn(s1, px, py, pz, t)
+                    q1, t1 = fn(st_tc0, px, py, pz, t)
+                    q2, _ = tc_Kvw(t1, 1, 1, s, with_R=with_R)
+                    worst = max(worst, abs(p1 * p2 - q1 * q2))
+            m_err = max(m_err, worst)
+            if worst > 1e-12:
+                n_bad += 1
+        tc_bad_counts[with_R] = n_bad
+        tc_max_errs[with_R] = m_err
+    assert tc_bad_counts[False] == 3 and tc_bad_counts[True] == 0 and tc_max_errs[True] == 0.0
     print(
-        f"  [PASS] 9d) Local 2-vertex boundary CPTP E_vw (Rep(S3)): P_diag(E)={p_diag_E:.4f} (2/3) vs P_unif(E)={p_unif_E:.4f} (5/11), "
-        f"TP={max_tp:.2e}, ||E_vw(rho_diag)-rho_diag||={max_fix:.2e}, ||E_1(E_0(rho_unif))-rho_diag||={err_3v:.2e}"
+        f"  [PASS] 9d-i)  3x3x[0..4] 3D cubic TC boundary K^(vw) vs all 36 S_keep plaquettes: "
+        f"with R^D err={tc_max_errs[True]:.1e} (bad=0/36) | no-R^D control bad={tc_bad_counts[False]}/36 (err={tc_max_errs[False]:.1f}: 2 Bxy + 1 Byz)"
     )
+
+    #     (ii) Resolved 3-vertex 3D braided boundary cell with ALL 3 orthogonal plaquettes {B_xy(v), B_xy(w), B_yz(w)}
+    #          and active piercing legs for D = TC, Ising (full dynamic b_u,b_v,b_w), and Rep(S_3)
+    def run_braided_boundary_cell(cname, objs, d_map, Dtot, N_fn, F_fn, R_map, bu_list, probe_obj=None):
+        states = []
+        for bu in bu_list:
+            for e3, avw, t2 in itertools.product(objs, repeat=3):
+                if not N_fn(e3, avw, t2):
+                    continue
+                for py, t1 in itertools.product(objs, repeat=2):
+                    if not N_fn(t2, py, t1):
+                        continue
+                    for bw, e2 in itertools.product(objs, repeat=2):
+                        if not N_fn(t1, bw, e2):
+                            continue
+                        for e1, bv in itertools.product(objs, repeat=2):
+                            if not N_fn(e1, bv, avw):
+                                continue
+                            for u1 in objs:
+                                if not N_fn(bu, e3, u1):
+                                    continue
+                                for u2 in objs:
+                                    if N_fn(u1, e1, u2) and N_fn(u2, py, e2):
+                                        states.append((bu, bv, bw, avw, py, e1, e2, e3, t1, t2, u1, u2))
+        s2i = {st: i for i, st in enumerate(states)}
+        dim = len(states)
+        # Pre-index fusion neighbors for speed
+        fuse_right = {(a, s): [ap for ap in objs if N_fn(a, s, ap)] for a in objs for s in objs}
+        fuse_left = {(s, b): [bp for bp in objs if N_fn(s, b, bp)] for s in objs for b in objs}
+
+        def R_side_H(a, b, c, s, bp, cp):
+            val = F_fn(a, b, s, cp, c, bp)
+            return 0.0j if abs(val) < 1e-14 else val * ((d_map[b] * d_map[cp]) / (d_map[bp] * d_map[c])) ** 0.25
+
+        def X_b_over_s_H(a, c, b, s, ap, cp, Rtab):
+            tot = 0.0j
+            for x in objs:
+                fA = F_fn(a, b, s, cp, c, x)
+                fB = F_fn(a, s, b, cp, ap, x)
+                if abs(fA * fB) > 1e-14:
+                    tot += fA * Rtab[(b, s, x)] * np.conj(fB)
+            return 0.0j if abs(tot) < 1e-14 else tot * ((d_map[a] * d_map[cp]) / (d_map[ap] * d_map[c])) ** 0.25
+
+        def X_s_over_b_up_H(a, c, b, s, ap, cp, Rtab):
+            tot = 0.0j
+            for x in objs:
+                fA = F_fn(a, b, s, cp, c, x)
+                fB = F_fn(a, s, b, cp, ap, x)
+                if abs(fA * fB) > 1e-14:
+                    tot += np.conj(fA) * np.conj(Rtab[(s, b, x)]) * fB
+            return 0.0j if abs(tot) < 1e-14 else tot * ((d_map[a] * d_map[cp]) / (d_map[ap] * d_map[c])) ** 0.25
+
+        def cup_mid_H(a, b, c, s, ap, bp):
+            val = np.sqrt(d_map[s]) * np.conj(F_fn(a, s, s, a, ap, 0)) * F_fn(ap, s, b, c, a, bp)
+            return 0.0j if abs(val) < 1e-14 else val * ((d_map[a] * d_map[b]) / (d_map[ap] * d_map[bp])) ** 0.25
+
+        def cap_mid_H(a, b, c, s, ap, bp):
+            val = np.sqrt(d_map[s]) * F_fn(s, s, b, b, 0, bp) * np.conj(F_fn(a, s, bp, c, ap, b))
+            return 0.0j if abs(val) < 1e-14 else val * ((d_map[a] * d_map[b]) / (d_map[ap] * d_map[bp])) ** 0.25
+
+        B_xy_w = np.zeros((dim, dim), dtype=np.complex128)
+        B_xy_v = np.zeros((dim, dim), dtype=np.complex128)
+        B_yz_w = np.zeros((dim, dim), dtype=np.complex128)
+        for s in objs:
+            wt = d_map[s] / (Dtot ** 2)
+            for col, st in enumerate(states):
+                bu, bv, bw, avw, py, e1, e2, e3, t1, t2, u1, u2 = st
+                # B_xy(w): changes (py, e2, t1)
+                for pyp in fuse_right[(py, s)]:
+                    for t1p in fuse_right[(t1, s)]:
+                        a1 = R_side_H(t2, py, t1, s, pyp, t1p)
+                        if abs(a1) < 1e-14:
+                            continue
+                        for e2p in fuse_right[(e2, s)]:
+                            st2 = (bu, bv, bw, avw, pyp, e1, e2p, e3, t1p, t2, u1, u2)
+                            if st2 in s2i:
+                                B_xy_w[s2i[st2], col] += wt * a1 * X_b_over_s_H(t1, e2, bw, s, t1p, e2p, R_map) * np.conj(R_side_H(u2, py, e2, s, pyp, e2p))
+                # B_xy(v): changes (e1, avw, py, t2, u2)
+                for t2p in fuse_right[(t2, s)]:
+                    for pyp in fuse_left[(s, py)]:
+                        a1 = cup_mid_H(t2, py, t1, s, t2p, pyp)
+                        if abs(a1) < 1e-14:
+                            continue
+                        for avwp in fuse_right[(avw, s)]:
+                            a2 = R_side_H(e3, avw, t2, s, avwp, t2p)
+                            if abs(a2) < 1e-14:
+                                continue
+                            for e1p in fuse_right[(e1, s)]:
+                                a3 = X_b_over_s_H(e1, avw, bv, s, e1p, avwp, R_map)
+                                if abs(a3) < 1e-14:
+                                    continue
+                                for u2p in fuse_right[(u2, s)]:
+                                    st2 = (bu, bv, bw, avwp, pyp, e1p, e2, e3, t1, t2p, u1, u2p)
+                                    if st2 in s2i:
+                                        B_xy_v[s2i[st2], col] += wt * a1 * a2 * a3 * np.conj(R_side_H(u1, e1, u2, s, e1p, u2p)) * cap_mid_H(u2, py, e2, s, u2p, pyp)
+                # B_yz(w): changes (e3, py, t2, u1, u2)
+                for t2p in fuse_right[(t2, s)]:
+                    for pyp in fuse_left[(s, py)]:
+                        a1 = cup_mid_H(t2, py, t1, s, t2p, pyp)
+                        if abs(a1) < 1e-14:
+                            continue
+                        for e3p in fuse_right[(e3, s)]:
+                            a2 = X_b_over_s_H(e3, t2, avw, s, e3p, t2p, R_map)
+                            if abs(a2) < 1e-14:
+                                continue
+                            for u1p in fuse_right[(u1, s)]:
+                                a3 = np.conj(R_side_H(bu, e3, u1, s, e3p, u1p))
+                                if abs(a3) < 1e-14:
+                                    continue
+                                for u2p in fuse_right[(u2, s)]:
+                                    st2 = (bu, bv, bw, avw, pyp, e1, e2, e3p, t1, t2p, u1p, u2p)
+                                    if st2 in s2i:
+                                        B_yz_w[s2i[st2], col] += wt * a1 * a2 * a3 * np.conj(X_b_over_s_H(u1, u2, e1, s, u1p, u2p, R_map)) * cap_mid_H(u2, py, e2, s, u2p, pyp)
+
+        p_idem = max(
+            float(np.linalg.norm(B_xy_w @ B_xy_w - B_xy_w)),
+            float(np.linalg.norm(B_xy_v @ B_xy_v - B_xy_v)),
+            float(np.linalg.norm(B_yz_w @ B_yz_w - B_yz_w)),
+        )
+        p_herm = max(
+            float(np.linalg.norm(B_xy_w - B_xy_w.conj().T)),
+            float(np.linalg.norm(B_xy_v - B_xy_v.conj().T)),
+            float(np.linalg.norm(B_yz_w - B_yz_w.conj().T)),
+        )
+        p_comm = max(
+            float(np.linalg.norm(B_xy_v @ B_xy_w - B_xy_w @ B_xy_v)),
+            float(np.linalg.norm(B_yz_w @ B_xy_w - B_xy_w @ B_yz_w)),
+            float(np.linalg.norm(B_yz_w @ B_xy_v - B_xy_v @ B_yz_w)),
+        )
+        assert max(p_idem, p_herm, p_comm) < 1e-13
+
+        P_keep = B_xy_v @ B_xy_w @ B_yz_w
+        rho_unif = P_keep / np.trace(P_keep)
+        rho_diag = np.zeros((dim, dim), dtype=np.complex128)
+        for i, st in enumerate(states):
+            rho_diag[i, :] = (d_map[st[0]] * d_map[st[1]] * d_map[st[2]]) * P_keep[i, :]
+        rho_diag /= np.trace(rho_diag)
+
+        # Group state indices by (bv, bw)
+        by_bvbw = {}
+        for col, st in enumerate(states):
+            by_bvbw.setdefault((st[1], st[2]), []).append(col)
+
+        def eval_E_vw(Rtab):
+            kraus = []
+            for s in objs:
+                for (bv0, bw0), cols in by_bvbw.items():
+                    for bvp in fuse_right[(bv0, s)]:
+                        for bwp in fuse_left[(s, bw0)]:
+                            M = np.zeros((dim, dim), dtype=np.complex128)
+                            for col in cols:
+                                bu, bv, bw, avw, py, e1, e2, e3, t1, t2, u1, u2 = states[col]
+                                for avwp in fuse_right[(avw, s)]:
+                                    k1 = np.conj(R_side_H(e1, bv, avw, s, bvp, avwp))
+                                    if abs(k1) < 1e-14:
+                                        continue
+                                    for t2p in fuse_right[(t2, s)]:
+                                        k2 = np.conj(R_side_H(e3, avw, t2, s, avwp, t2p))
+                                        if abs(k2) < 1e-14:
+                                            continue
+                                        for t1p in fuse_right[(t1, s)]:
+                                            st2 = (bu, bvp, bwp, avwp, py, e1, e2, e3, t1p, t2p, u1, u2)
+                                            if st2 in s2i:
+                                                k3 = X_s_over_b_up_H(t2, t1, py, s, t2p, t1p, Rtab)
+                                                k4 = cap_mid_H(t1, bw, e2, s, t1p, bwp)
+                                                M[s2i[st2], col] = k1 * k2 * k3 * k4
+                            K = np.sqrt(d_map[s] / (Dtot ** 2)) * ((d_map[bvp] * d_map[bwp]) / (d_map[bv0] * d_map[bw0])) ** 0.25 * M
+                            kraus.append(K)
+            tp = float(np.linalg.norm(sum(K.conj().T @ K for K in kraus) - np.eye(dim)))
+            cm = max(
+                max(float(np.linalg.norm(K @ B_xy_v - B_xy_v @ K)) for K in kraus),
+                max(float(np.linalg.norm(K @ B_xy_w - B_xy_w @ K)) for K in kraus),
+                max(float(np.linalg.norm(K @ B_yz_w - B_yz_w @ K)) for K in kraus),
+            )
+            rho_out = sum(K @ rho_diag @ K.conj().T for K in kraus)
+            fix = float(np.linalg.norm(rho_out - rho_diag))
+            return tp, cm, fix
+
+        tp, cm, fix = eval_E_vw(R_map)
+        _, cm_noR, fix_noR = eval_E_vw({k: 1.0 + 0j for k in R_map})
+        assert tp < 1e-13 and cm < 1e-14 and fix < 1e-14 and cm_noR > 1.0 and fix_noR > 0.1
+        marg_str = ""
+        if probe_obj is not None:
+            p_d = sum(rho_diag[i, i].real for i, st in enumerate(states) if st[1] == probe_obj)
+            p_u = sum(rho_unif[i, i].real for i, st in enumerate(states) if st[1] == probe_obj)
+            marg_str = f" P_diag={p_d:.4f} vs P_unif={p_u:.4f},"
+        print(
+            f"  [PASS] 9d-ii) 3D braided boundary E_vw {cname:7s} (dim={dim:3d}):{marg_str} "
+            f"plaq<={max(p_idem, p_herm, p_comm):.2e}, TP={tp:.2e}, max[K,Q]={cm:.2e}, ||E(rho_diag)-rho_diag||={fix:.2e} "
+            f"(no-R^D: [K,Q]={cm_noR:.2f}, fix={fix_noR:.3f})"
+        )
+
+    # TC braided data
+    tc_objs = [0, 1, 2, 3]
+    d_tc = {a: 1.0 for a in tc_objs}
+    N_tc = lambda a, b, c: 1 if (a ^ b) == c else 0
+    F_tc = lambda a, b, c, dd, e, f: 1.0 + 0j if ((a ^ b) == e and (e ^ c) == dd and (b ^ c) == f and (a ^ f) == dd) else 0.0j
+    R_tc_map = {(a, b, a ^ b): (-1.0 + 0j if ((a & 1) and ((b >> 1) & 1)) else 1.0 + 0j) for a in tc_objs for b in tc_objs}
+    run_braided_boundary_cell("TC", tc_objs, d_tc, 2.0, N_tc, F_tc, R_tc_map, bu_list=[0])
+
+    # Ising braided data (full dynamic bu, bv, bw)
+    run_braided_boundary_cell("Ising", [0, 1, 2], d_is, 2.0, N_is, F_is, R_is, bu_list=[0, 1, 2], probe_obj=2)
+
+    # Rep(S3) canonical symmetric CG gauge (all F(a,s,s,a;ap,0) = +sqrt(d_ap/(d_a d_s)), R^{2,2}_1 = -1)
+    CG_c = {
+        (0, 0, 0): np.eye(1, dtype=complex), (0, 1, 1): np.eye(1, dtype=complex), (1, 0, 1): np.eye(1, dtype=complex),
+        (0, 2, 2): np.eye(2, dtype=complex), (2, 0, 2): np.eye(2, dtype=complex), (1, 1, 0): np.eye(1, dtype=complex),
+        (1, 2, 2): np.array([[0., 1j], [-1j, 0.]]),
+        (2, 1, 2): np.array([[0., 1j], [-1j, 0.]]),
+        (2, 2, 0): np.array([[1., 0., 0., 1.]], dtype=complex).T / sq2,
+        (2, 2, 1): np.array([[0., 1j, -1j, 0.]], dtype=complex).T / sq2,
+        (2, 2, 2): CG[(2, 2, 2)].astype(complex),
+    }
+    F_s3c = {}
+    for a, b, c, dd in itertools.product([0, 1, 2], repeat=4):
+        for e in [0, 1, 2]:
+            if not (N_s3(a, b, e) and N_s3(e, c, dd)):
+                continue
+            Lm = np.kron(CG_c[(a, b, e)], np.eye(int(d_s3[c]))) @ CG_c[(e, c, dd)]
+            for f in [0, 1, 2]:
+                if not (N_s3(b, c, f) and N_s3(a, f, dd)):
+                    continue
+                Rm = np.kron(np.eye(int(d_s3[a])), CG_c[(b, c, f)]) @ CG_c[(a, f, dd)]
+                F_s3c[(a, b, c, dd, e, f)] = complex((Rm.conj().T @ Lm)[0, 0])
+    R_s3c = {}
+    for (a, b, c), M in CG_c.items():
+        da, db = int(d_s3[a]), int(d_s3[b])
+        P = np.zeros((da * db, da * db), dtype=complex)
+        for i in range(da):
+            for j in range(db):
+                P[j * da + i, i * db + j] = 1.0
+        R_s3c[(a, b, c)] = complex((CG_c[(b, a, c)].conj().T @ P @ M)[0, 0])
+    run_braided_boundary_cell("Rep(S3)", [0, 1, 2], d_s3, np.sqrt(6.0), N_s3, lambda *x: F_s3c.get(x, 0.0j), R_s3c, bu_list=[0], probe_obj=2)
 
 
 def main():

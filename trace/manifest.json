@@ -6,21 +6,21 @@
   ],
   "harness": "Google Antigravity (remote VM)",
   "started": "2026-12-28T23:16:00Z",
-  "ended": "2026-12-30T02:38:00Z",
-  "events": 21,
-  "events_with_time": 21,
+  "ended": "2026-12-30T04:43:44Z",
+  "events": 24,
+  "events_with_time": 24,
   "unreadable_lines": 0,
   "kind": "session",
   "complete": false,
   "omitted": [
-    "Host-side full chat transcript JSONL is not mounted inside the remote VM filesystem; this trace preserves the chronological research steps, initial PC-4424 pivot, referee-audit gap closures, referee-review revision, bug catches, and verbatim VM task execution logs (task-602, task-631, task-684, task-690, task-707, task-723, task-806, task-946) with UTC timestamps."
+    "Host-side full chat transcript JSONL is not mounted inside the remote VM filesystem; this trace preserves the chronological research steps, initial PC-4424 pivot, referee-audit gap closures, revision-1 and revision-2 fixes, bug catches, and verbatim VM task execution logs (task-602, task-631, task-684, task-690, task-707, task-723, task-806, task-946, task-1113) with UTC timestamps."
   ],
   "removed": {},
   "sources": [
     {
       "file": "pc13942_raw_session.jsonl",
-      "sha256": "809730cde2167bd47c7506abda10d7742d3434ed8ae7ce079efebe9a837000cb",
-      "records": 21
+      "sha256": "7be75773b7e7d389e816a52e7435f834af68235e2f96028f0d376761c377fe9d",
+      "records": 24
     }
   ]
 }
