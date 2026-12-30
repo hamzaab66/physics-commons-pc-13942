@@ -92,5 +92,17 @@ SUITE 8: 3D NON-ABELIAN (F,R,J) PRISMS, COLLAR-WEIGHT THM, ISING SET & 2Vec_S3
   [PASS] 8d) Full 3D 2Vec_{S_3} slabs: Pure SPT (dim=1296, rk=1): comm=0.0e+00, strong_S3=0.0e+00 | SWSSB (H=S_3, N=Z_3, dim=5184, rk=4): weak_S3=0.0e+00, strong_Z3=0.0e+00, C_lin=0.00, C_R2=1.00
 
 ==============================================================================
-ALL 8 VERIFICATION SUITES PASSED WITH EXACT PRECISION IN 29.30s.
+SUITE 9: CROSSING INTERFACE CELLS, WORKED DR CREASE EXAMPLES & BOUNDARY E_vw
+==============================================================================
+  [PASS] 9a) Interlocking sVec->Ising              (dim=16, ntR= 28): idem=3.85e-16, herm=0.00e+00, comm=0.00e+00 (no-R^D control comm=0.79)
+  [PASS] 9a) Interlocking Rep(Z2)->Ising x Isingb  (dim=64, ntR=232): idem=6.66e-16, herm=0.00e+00, comm=0.00e+00 (no-R^D control comm=0.85)
+  [PASS] 9a) Interlocking Rep(S3)->Rep(Z2) nonsimp (dim=48, ntR=  0): idem=5.44e-16, herm=3.33e-16, comm=0.00e+00
+  [PASS] 9a) Interlocking Rep(S3)->Rep(S3) nonAb   (dim=22, ntR= 40): idem=8.91e-16, herm=8.64e-16, comm=5.49e-16 (no-R^D control comm=0.72)
+  [PASS] 9b) Adjacent straddling B_zx & B_yz on Rep(S3)->Rep(Z2) (dim=20, ntR_B1=36): idem=1.18e-15, herm=6.47e-16, comm=3.22e-16, rk=1.0 (no-R^B1 control comm=0.68)
+  [PASS] 9c-i)  DR non-group crease A_M=Ising in 2Vec_Z2 (K_4, dim=72): idem=0.0e+00, herm=0.0e+00, max_comm(6 pairs)=1.57e-16, [Ug,Bv]=0.0e+00, rk=1.0, Tr(Ug rho)=1.00
+  [PASS] 9c-ii) DR anomalous omega|_H=d(eta)!=1 (eta=i^(a1 a2 a3)): with eta: grp=0.0e+00, comm=0.0e+00, [Ug,Av]=0.0e+00 (43 active +/-i phases) | no-eta control: grp=2.0e+00, comm=2.0e+00
+  [PASS] 9d) Local 2-vertex boundary CPTP E_vw (Rep(S3)): P_diag(E)=0.6667 (2/3) vs P_unif(E)=0.4545 (5/11), TP=6.17e-15, ||E_vw(rho_diag)-rho_diag||=2.70e-16, ||E_1(E_0(rho_unif))-rho_diag||=4.78e-16
+
+==============================================================================
+ALL 9 VERIFICATION SUITES PASSED WITH EXACT PRECISION IN 30.83s.
 ==============================================================================

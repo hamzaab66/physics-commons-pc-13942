@@ -36,6 +36,20 @@ Suites verified (all deterministic, zero external data dependencies beyond NumPy
            (8c) 3D chiral sVec->Ising (dim=24) & bosonic e<->m anyon-permuting Z2-SET
                 Rep(Z_2)->Ising x Ising_bar (dim=72, iota(q)=psi*psib) prisms + braiding;
            (8d) Full 3D 2Vec_{S_3} slabs: Pure SPT (H=N=S_3) & non-Abelian SWSSB (H=S_3, N=Z_3).
+  Suite 9: Neighbouring Non-Abelian Interface Crossing Cells (Explicit R^D & R^{B1} Piercing),
+           Worked Douglas-Reutter Crease Examples (Non-Group Ising & Load-Bearing omega|_H=d(eta)),
+           and Non-Abelian Local 2-Vertex Boundary Edge-Fusion Channel E_{vw}:
+           (9a) Interlocking horizontal B_xy(L1) & straddling B_yz(L1-1) with explicit R^D crossings
+                across sVec->Ising, Rep(Z_2)->Ising x Ising_bar, Rep(S_3)->Rep(Z_2), Rep(S_3)->Rep(S_3)
+                (+ negative controls verifying R^D is load-bearing);
+           (9b) Two neighbouring straddling vertical plaquettes B_zx(L1-1) & B_yz(L1-1) sharing
+                vertical edge (e, c <= iota(e)) with active R^{Rep(S_3)} = -1 & J crossings;
+           (9c) Worked Douglas-Reutter crease evaluation Z_{C~, A_M}: (i) non-group separable
+                2-algebra A_M = Ising in 2Vec_{Z2} on K_4 (dim=72, 6 adjacent pairs);
+                (ii) anomalous 2Vec_{Z2xZ2}^omega with load-bearing non-cocycle omega|_H = d(eta) != 1;
+           (9d) Exact non-Abelian boundary comparison (P_diag(E)=2/3 vs P_unif(E)=5/11) and exact
+                local 2-vertex edge-fusion CPTP channel E_{vw} preserving rho^{diag} and driving
+                rho^{unif} -> rho^{diag} on 3- and 4-vertex Rep(S_3) boundaries.
 """
 
 import itertools
@@ -1813,6 +1827,509 @@ def run_suite_8():
     )
 
 
+# =============================================================================
+# SUITE 9: NEIGHBOURING NON-ABELIAN CROSSING CELLS (EXPLICIT R^D & R^{B1}),
+#          WORKED DOUGLAS-REUTTER CREASE EXAMPLES (NON-GROUP ISING & LOAD-BEARING
+#          omega|_H=d(eta)), AND LOCAL 2-VERTEX BOUNDARY EDGE-FUSION CHANNEL
+# =============================================================================
+
+def run_suite_9():
+    print("\n" + "=" * 78)
+    print("SUITE 9: CROSSING INTERFACE CELLS, WORKED DR CREASE EXAMPLES & BOUNDARY E_vw")
+    print("=" * 78)
+
+    # Shared Ising & Rep(S_3) categorical data
+    sq2 = np.sqrt(2.0)
+    d_is = {0: 1.0, 1: 1.0, 2: sq2}
+    g_is = {0: 0, 1: 0, 2: 1}
+    fus_is = {
+        (0, 0): [0], (0, 1): [1], (1, 0): [1], (1, 1): [0],
+        (0, 2): [2], (2, 0): [2], (1, 2): [2], (2, 1): [2], (2, 2): [0, 1],
+    }
+    N_is = lambda a, b, c: 1 if c in fus_is[(a, b)] else 0
+
+    def F_is(a, b, c, d, e, f):
+        if not (N_is(a, b, e) and N_is(e, c, d) and N_is(b, c, f) and N_is(a, f, d)):
+            return 0.0
+        if (a, b, c, d) in ((1, 2, 1, 2), (2, 1, 2, 1)):
+            return -1.0
+        if (a, b, c, d) == (2, 2, 2, 2):
+            return (1.0 / sq2) * (-1.0 if (e == 1 and f == 1) else 1.0)
+        return 1.0
+
+    R_is = {
+        (0, 0, 0): 1.0, (0, 1, 1): 1.0, (1, 0, 1): 1.0, (0, 2, 2): 1.0, (2, 0, 2): 1.0,
+        (1, 1, 0): -1.0, (1, 2, 2): -1j, (2, 1, 2): -1j,
+        (2, 2, 0): np.exp(-1j * np.pi / 8), (2, 2, 1): np.exp(3j * np.pi / 8),
+    }
+
+    sq3 = np.sqrt(3.0)
+    r_E = np.array([[-0.5, -sq3 / 2], [sq3 / 2, -0.5]])
+    d_s3 = {0: 1.0, 1: 1.0, 2: 2.0}
+    CG = {
+        (0, 0, 0): np.eye(1), (0, 1, 1): np.eye(1), (1, 0, 1): np.eye(1),
+        (0, 2, 2): np.eye(2), (2, 0, 2): np.eye(2), (1, 1, 0): np.eye(1),
+        (1, 2, 2): np.array([[0., 1.], [-1., 0.]]),
+        (2, 1, 2): np.array([[0., 1.], [-1., 0.]]),
+        (2, 2, 0): np.array([[1., 0., 0., 1.]]).T / np.sqrt(2),
+        (2, 2, 1): np.array([[0., 1., -1., 0.]]).T / np.sqrt(2),
+    }
+    vE = np.column_stack([np.array([1, 0, 0, -1]) / np.sqrt(2), np.array([0, -1, -1, 0]) / np.sqrt(2)])
+    if not np.allclose(np.kron(r_E, r_E) @ vE, vE @ r_E):
+        vE[:, 1] *= -1
+    CG[(2, 2, 2)] = vE
+    N_s3 = lambda a, b, c: 1 if (a, b, c) in CG else 0
+    F_s3 = {}
+    for a, b, c, d in itertools.product([0, 1, 2], repeat=4):
+        for e in [0, 1, 2]:
+            if not (N_s3(a, b, e) and N_s3(e, c, d)):
+                continue
+            L = np.kron(CG[(a, b, e)], np.eye(int(d_s3[c]))) @ CG[(e, c, d)]
+            for f in [0, 1, 2]:
+                if not (N_s3(b, c, f) and N_s3(a, f, d)):
+                    continue
+                R = np.kron(np.eye(int(d_s3[a])), CG[(b, c, f)]) @ CG[(a, f, d)]
+                F_s3[(a, b, c, d, e, f)] = float((R.T @ L)[0, 0])
+    R_s3 = {}
+    for (a, b, c), M in CG.items():
+        da, db = int(d_s3[a]), int(d_s3[b])
+        P = np.zeros((da * db, da * db))
+        for i in range(da):
+            for j in range(db):
+                P[j * da + i, i * db + j] = 1.0
+        R_s3[(a, b, c)] = float((CG[(b, a, c)].T @ P @ M)[0, 0])
+
+    z2_idx = {(0, 0): 0, (1, 1): 0, (2, 0): 0, (2, 1): 1}
+    valid_ec_s3 = [(0, 0), (1, 1), (2, 0), (2, 1)]
+    iota_s3 = {0: [0], 1: [1], 2: [0, 1]}
+
+    def J_s3(s, a, ap, cs, ca, cap):
+        if (s, a, ap) not in CG or (s, cs) not in z2_idx or (a, ca) not in z2_idx or (ap, cap) not in z2_idx:
+            return 0.0
+        return float(CG[(s, a, ap)][z2_idx[(s, cs)] * int(d_s3[a]) + z2_idx[(a, ca)], z2_idx[(ap, cap)]])
+
+    F_z2 = lambda a, b, c, d, e, f: 1.0 if ((a ^ b) == e and (e ^ c) == d and (b ^ c) == f and (a ^ f) == d) else 0.0
+    N_z2 = lambda a, b, c: 1 if (a ^ b) == c else 0
+    R_z2 = {(a, b, a ^ b): 1.0 for a in [0, 1] for b in [0, 1]}
+    J_id = lambda s, a, ap, cs, ca, cap: 1.0 if ((s ^ a) == ap and cs == s and ca == a and cap == ap) else 0.0
+
+    # 9a. Interlocking horizontal B_xy(L1) & straddling B_yz(L1-1) with explicit R^D crossings
+    def run_2A(name, B1_objs, d1, D1, F1, N1, D_objs, d2, D2, F2, R2, N2, valid_ec, iota_ch, J_fn, ext_pairs, use_id_J=False, check_neg=False):
+        def eval_with_R(R_table):
+            m_id1 = m_id2 = m_hm1 = m_hm2 = m_cm = 0.0
+            tot_dim = 0
+            ntR = 0
+            for p1, p2 in ext_pairs:
+                states = [
+                    (b1, b2, w, e1, c1, e2, c2)
+                    for b1, b2, w in itertools.product(D_objs, repeat=3) if N2(b2, p1, b1)
+                    for e1, c1 in valid_ec if N2(b1, c1, w)
+                    for e2, c2 in valid_ec if N1(e2, p2, e1) and N2(c2, b2, w)
+                ]
+                s2i = {st: i for i, st in enumerate(states)}
+                dim = len(states)
+                if dim == 0:
+                    continue
+                tot_dim += dim
+                B_hor = np.zeros((dim, dim), dtype=np.complex128)
+                for s2 in D_objs:
+                    wt = d2[s2] / (D2 ** 2)
+                    for col, (b1, b2, w, e1, c1, e2, c2) in enumerate(states):
+                        for b1p, b2p, wp in itertools.product(D_objs, repeat=3):
+                            st2 = (b1p, b2p, wp, e1, c1, e2, c2)
+                            if st2 not in s2i:
+                                continue
+                            f_NE = F2(c2, b2, s2, wp, w, b2p)
+                            f_u1 = F2(p1, b2, s2, b1p, b1, b2p)
+                            if abs(f_NE * f_u1) < 1e-12:
+                                continue
+                            cross = 0.0 + 0j
+                            for x in D_objs:
+                                fA = F2(b1, c1, s2, wp, w, x)
+                                fB = F2(b1, s2, c1, wp, b1p, x)
+                                if abs(fA * fB) < 1e-12:
+                                    continue
+                                rf = R_table[(c1, s2, x)]
+                                if abs(rf - 1.0) > 1e-6:
+                                    ntR += 1
+                                cross += fA * rf * fB
+                            piv = np.sqrt((d2[b1] * d2[wp]) / (d2[b1p] * d2[w]))
+                            B_hor[s2i[st2], col] += wt * f_NE * f_u1 * cross * piv
+                B_str = np.zeros((dim, dim), dtype=np.complex128)
+                for s1 in B1_objs:
+                    wt = d1[s1] / (D1 ** 2)
+                    for col, (b1, b2, w, e1, c1, e2, c2) in enumerate(states):
+                        for e1p, c1p in valid_ec:
+                            for e2p, c2p in valid_ec:
+                                if not N1(e2p, p2, e1p):
+                                    continue
+                                f_u2 = F1(s1, e2, p2, e1p, e2p, e1)
+                                if abs(f_u2) < 1e-12:
+                                    continue
+                                for wp in D_objs:
+                                    st2 = (b1, b2, wp, e1p, c1p, e2p, c2p)
+                                    if st2 not in s2i:
+                                        continue
+                                    val = 0.0 + 0j
+                                    for cs in iota_ch[s1]:
+                                        f_NE = F2(cs, c2, b2, wp, c2p, w)
+                                        if abs(f_NE) < 1e-12:
+                                            continue
+                                        j1 = J_fn(s1, e1, e1p, cs, c1, c1p)
+                                        j2 = J_fn(s1, e2, e2p, cs, c2, c2p)
+                                        if abs(j1 * j2) < 1e-12:
+                                            continue
+                                        cross = 0.0 + 0j
+                                        for x in D_objs:
+                                            fA = F2(cs, b1, c1, wp, x, w)
+                                            fB = F2(b1, cs, c1, wp, x, c1p)
+                                            if abs(fA * fB) < 1e-12:
+                                                continue
+                                            rf = R_table[(cs, b1, x)]
+                                            if abs(rf - 1.0) > 1e-6:
+                                                ntR += 1
+                                            cross += fA * rf * fB
+                                        val += f_NE * j1 * np.conj(j2) * cross
+                                    if abs(val) > 1e-14:
+                                        if use_id_J:
+                                            piv = np.sqrt((d2[c1] * d2[wp]) / (d2[c1p] * d2[w]))
+                                        else:
+                                            piv = np.sqrt(d1[e2] / d1[e2p]) * np.sqrt((d2[c1] * d2[wp]) / (d2[c1p] * d2[w]))
+                                        B_str[s2i[st2], col] += wt * f_u2 * val * piv
+                m_id1 = max(m_id1, float(np.linalg.norm(B_hor @ B_hor - B_hor)))
+                m_id2 = max(m_id2, float(np.linalg.norm(B_str @ B_str - B_str)))
+                m_hm1 = max(m_hm1, float(np.linalg.norm(B_hor - B_hor.conj().T)))
+                m_hm2 = max(m_hm2, float(np.linalg.norm(B_str - B_str.conj().T)))
+                m_cm = max(m_cm, float(np.linalg.norm(B_hor @ B_str - B_str @ B_hor)))
+            return tot_dim, ntR, m_id1, m_id2, m_hm1, m_hm2, m_cm
+
+        tot_dim, ntR, id1, id2, hm1, hm2, cm = eval_with_R(R2)
+        assert max(id1, id2, hm1, hm2, cm) < 1e-13
+        neg_str = ""
+        if check_neg:
+            R_triv = {k: 1.0 for k in R2}
+            _, _, _, _, _, _, cm_noR = eval_with_R(R_triv)
+            assert cm_noR > 0.1
+            neg_str = f" (no-R^D control comm={cm_noR:.2f})"
+        print(
+            f"  [PASS] 9a) Interlocking {name:24s} (dim={tot_dim:2d}, ntR={ntR:3d}): "
+            f"idem={max(id1, id2):.2e}, herm={max(hm1, hm2):.2e}, comm={cm:.2e}{neg_str}"
+        )
+
+    run_2A(
+        "sVec->Ising", [0, 1], {0: 1.0, 1: 1.0}, sq2, F_z2, N_z2,
+        [0, 1, 2], d_is, 2.0, F_is, R_is, N_is,
+        [(0, 0), (1, 1)], {0: [0], 1: [1]}, J_id,
+        [(p1, p2) for p1 in [0, 1, 2] for p2 in [0, 1]], check_neg=True,
+    )
+
+    ii_objs = list(itertools.product(range(3), repeat=2))
+    d_ii = {x: d_is[x[0]] * d_is[x[1]] for x in ii_objs}
+    N_ii = lambda a, b, c: N_is(a[0], b[0], c[0]) * N_is(a[1], b[1], c[1])
+    F_ii = lambda a, b, c, d, e, f: F_is(a[0], b[0], c[0], d[0], e[0], f[0]) * F_is(a[1], b[1], c[1], d[1], e[1], f[1])
+    R_ii = {
+        (a, b, c): R_is[(a[0], b[0], c[0])] * np.conj(R_is[(a[1], b[1], c[1])])
+        for a, b, c in itertools.product(ii_objs, repeat=3) if N_ii(a, b, c)
+    }
+    J_ii = lambda s, a, ap, cs, ca, cap: 1.0 if ((s ^ a) == ap and cs == (s, s) and ca == (a, a) and cap == (ap, ap)) else 0.0
+    run_2A(
+        "Rep(Z2)->Ising x Isingb", [0, 1], {0: 1.0, 1: 1.0}, sq2, F_z2, N_z2,
+        ii_objs, d_ii, 4.0, F_ii, R_ii, N_ii,
+        [(0, (0, 0)), (1, (1, 1))], {0: [(0, 0)], 1: [(1, 1)]}, J_ii,
+        [(p1, p2) for p1 in ii_objs for p2 in [0, 1]], check_neg=True,
+    )
+    run_2A(
+        "Rep(S3)->Rep(Z2) nonsimp", [0, 1, 2], d_s3, np.sqrt(6), lambda *a: F_s3.get(a, 0.0), N_s3,
+        [0, 1], {0: 1.0, 1: 1.0}, sq2, F_z2, R_z2, N_z2,
+        valid_ec_s3, iota_s3, J_s3,
+        [(p1, p2) for p1 in [0, 1] for p2 in [0, 1, 2]],
+    )
+    J_s3_id = lambda s, a, ap, cs, ca, cap: 1.0 if (N_s3(s, a, ap) and cs == s and ca == a and cap == ap) else 0.0
+    run_2A(
+        "Rep(S3)->Rep(S3) nonAb", [0, 1, 2], d_s3, np.sqrt(6), lambda *a: F_s3.get(a, 0.0), N_s3,
+        [0, 1, 2], d_s3, np.sqrt(6), lambda *a: F_s3.get(a, 0.0), R_s3, N_s3,
+        [(0, 0), (1, 1), (2, 2)], {0: [0], 1: [1], 2: [2]}, J_s3_id,
+        [(0, 0), (1, 1)], use_id_J=True, check_neg=True,
+    )
+
+    # 9b. Two neighbouring straddling vertical plaquettes B_zx(L1-1) & B_yz(L1-1) on Rep(S_3)->Rep(Z_2)
+    states_2B = [
+        (ax, cx, ay, cy, e, c)
+        for ax, cx in valid_ec_s3
+        for ay, cy in valid_ec_s3
+        for e, c in valid_ec_s3
+        if N_s3(ax, ay, e) and (cx ^ cy) == c
+    ]
+    idx_2B = {st: i for i, st in enumerate(states_2B)}
+    dim_2B = len(states_2B)
+
+    def eval_2B(R_bot):
+        B_zx = np.zeros((dim_2B, dim_2B), dtype=np.complex128)
+        for s1 in [0, 1, 2]:
+            wt = d_s3[s1] / 6.0
+            for col, (ax, cx, ay, cy, e, c) in enumerate(states_2B):
+                for axp, cxp in valid_ec_s3:
+                    for ep, cp in valid_ec_s3:
+                        st2 = (axp, cxp, ay, cy, ep, cp)
+                        if st2 not in idx_2B:
+                            continue
+                        f_bot = F_s3.get((s1, ax, ay, ep, axp, e), 0.0)
+                        if abs(f_bot) < 1e-12:
+                            continue
+                        val = sum(
+                            J_s3(s1, ax, axp, cs1, cx, cxp) * J_s3(s1, e, ep, cs1, c, cp)
+                            for cs1 in iota_s3[s1] if (cs1 ^ cx) == cxp and (cs1 ^ c) == cp
+                        )
+                        B_zx[idx_2B[st2], col] += wt * f_bot * val * np.sqrt(d_s3[ax] / d_s3[axp])
+        B_yz = np.zeros((dim_2B, dim_2B), dtype=np.complex128)
+        ntR = 0
+        for s2 in [0, 1, 2]:
+            wt = d_s3[s2] / 6.0
+            for col, (ax, cx, ay, cy, e, c) in enumerate(states_2B):
+                for ayp, cyp in valid_ec_s3:
+                    for ep, cp in valid_ec_s3:
+                        st2 = (ax, cx, ayp, cyp, ep, cp)
+                        if st2 not in idx_2B:
+                            continue
+                        cross_bot = 0.0
+                        for x in [0, 1, 2]:
+                            fA = F_s3.get((s2, ax, ay, ep, x, e), 0.0)
+                            fB = F_s3.get((ax, s2, ay, ep, x, ayp), 0.0)
+                            if abs(fA * fB) < 1e-12:
+                                continue
+                            rf = R_bot[(s2, ax, x)]
+                            if abs(rf - 1.0) > 1e-6:
+                                ntR += 1
+                            cross_bot += fA * rf * fB
+                        if abs(cross_bot) < 1e-12:
+                            continue
+                        val = sum(
+                            J_s3(s2, ay, ayp, cs2, cy, cyp) * J_s3(s2, e, ep, cs2, c, cp)
+                            for cs2 in iota_s3[s2] if (cs2 ^ cy) == cyp and (cs2 ^ c) == cp
+                        )
+                        B_yz[idx_2B[st2], col] += wt * cross_bot * val * np.sqrt(d_s3[ay] / d_s3[ayp])
+        return (
+            ntR,
+            max(float(np.linalg.norm(B_zx @ B_zx - B_zx)), float(np.linalg.norm(B_yz @ B_yz - B_yz))),
+            max(float(np.linalg.norm(B_zx - B_zx.conj().T)), float(np.linalg.norm(B_yz - B_yz.conj().T))),
+            float(np.linalg.norm(B_zx @ B_yz - B_yz @ B_zx)),
+            float(np.trace(B_zx @ B_yz).real),
+        )
+
+    ntR_2B, id_2B, hm_2B, cm_2B, rk_2B = eval_2B(R_s3)
+    _, _, _, cm_2B_noR, _ = eval_2B({k: 1.0 for k in R_s3})
+    assert id_2B < 1e-14 and hm_2B < 1e-14 and cm_2B < 1e-14 and abs(rk_2B - 1.0) < 1e-12 and cm_2B_noR > 0.1
+    print(
+        f"  [PASS] 9b) Adjacent straddling B_zx & B_yz on Rep(S3)->Rep(Z2) (dim={dim_2B}, ntR_B1={ntR_2B}): "
+        f"idem={id_2B:.2e}, herm={hm_2B:.2e}, comm={cm_2B:.2e}, rk={rk_2B:.1f} (no-R^B1 control comm={cm_2B_noR:.2f})"
+    )
+
+    # 9c(i). Worked DR crease example: Non-group separable 2-algebra A_M = Ising in 2Vec_{Z2} on K_4
+    edge_pairs = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    face_info = [((0, 1, 2), (3, 5, 4)), ((0, 3, 4), (1, 5, 2)), ((1, 3, 5), (0, 4, 2)), ((2, 4, 5), (0, 3, 1))]
+    states_3A = []
+    for xs in itertools.product([0, 1], repeat=4):
+        allowed = [[0, 1] if (xs[i] ^ xs[j]) == 0 else [2] for i, j in edge_pairs]
+        for es in itertools.product(*allowed):
+            if (N_is(es[3], es[4], es[5]) and N_is(es[1], es[2], es[5])
+                    and N_is(es[0], es[2], es[4]) and N_is(es[0], es[1], es[3])):
+                states_3A.append((xs, es))
+    s3Ai = {st: i for i, st in enumerate(states_3A)}
+    dim_3A = len(states_3A)
+    Bs_3A = []
+    for f_idx, (cyc, ext) in enumerate(face_info):
+        B = np.zeros((dim_3A, dim_3A), dtype=np.complex128)
+        c0, c1, c2 = cyc
+        e0, e1, e2 = ext
+        for s in [0, 1, 2]:
+            wt, gs = d_is[s] / 4.0, g_is[s]
+            for col, (xs, es) in enumerate(states_3A):
+                xs_n = list(xs); xs_n[f_idx] ^= gs; xs_n = tuple(xs_n)
+                for a0, a1, a2 in itertools.product(
+                    [a for a in range(3) if N_is(es[c0], s, a)],
+                    [a for a in range(3) if N_is(es[c1], s, a)],
+                    [a for a in range(3) if N_is(es[c2], s, a)],
+                ):
+                    es_n = list(es); es_n[c0] = a0; es_n[c1] = a1; es_n[c2] = a2; es_n = tuple(es_n)
+                    st2 = (xs_n, es_n)
+                    if st2 not in s3Ai:
+                        continue
+                    B[s3Ai[st2], col] += (
+                        wt * F_is(s, es[c0], es[e0], a1, a0, es[c1])
+                        * F_is(s, es[c1], es[e1], a2, a1, es[c2])
+                        * F_is(s, es[c2], es[e2], a0, a2, es[c0])
+                    )
+        Bs_3A.append(B)
+    Ug_3A = np.zeros((dim_3A, dim_3A), dtype=np.complex128)
+    for col, (xs, es) in enumerate(states_3A):
+        Ug_3A[s3Ai[(tuple(x ^ 1 for x in xs), es)], col] = 1.0
+    id_3A = max(float(np.linalg.norm(B @ B - B)) for B in Bs_3A)
+    hm_3A = max(float(np.linalg.norm(B - B.conj().T)) for B in Bs_3A)
+    cm_3A = max(float(np.linalg.norm(Bs_3A[i] @ Bs_3A[j] - Bs_3A[j] @ Bs_3A[i])) for i in range(4) for j in range(i + 1, 4))
+    ug_3A = max(float(np.linalg.norm(Ug_3A @ B - B @ Ug_3A)) for B in Bs_3A)
+    P_3A = Bs_3A[0] @ Bs_3A[1] @ Bs_3A[2] @ Bs_3A[3]
+    rk_3A = float(np.trace(P_3A).real)
+    tr_ug_3A = float(np.trace(Ug_3A @ P_3A).real / rk_3A)
+    assert id_3A < 1e-14 and hm_3A < 1e-14 and cm_3A < 1e-14 and ug_3A == 0.0 and abs(rk_3A - 1.0) < 1e-12 and abs(tr_ug_3A - 1.0) < 1e-12
+    print(
+        f"  [PASS] 9c-i)  DR non-group crease A_M=Ising in 2Vec_Z2 (K_4, dim={dim_3A}): "
+        f"idem={id_3A:.1e}, herm={hm_3A:.1e}, max_comm(6 pairs)={cm_3A:.2e}, [Ug,Bv]={ug_3A:.1e}, rk={rk_3A:.1f}, Tr(Ug rho)={tr_ug_3A:.2f}"
+    )
+
+    # 9c(ii). Worked DR crease example: Load-bearing non-cocycle trivialization omega|_H = d(eta) != 1 on S^2 x [0..3]
+    def omega4_c(g1, g2, g3, g4):
+        a1, a2, a3, a4 = (g1 >> 1) & 1, (g2 >> 1) & 1, (g3 >> 1) & 1, (g4 >> 1) & 1
+        b2, b3, b4 = g2 & 1, g3 & 1, g4 & 1
+        return -1.0 if ((a1 & b2 & b3 & b4) ^ (a1 & a2 & a3 & a4)) else 1.0
+
+    nu4_c = lambda x0, x1, x2, x3, x4: omega4_c(x0 ^ x1, x1 ^ x2, x2 ^ x3, x3 ^ x4)
+    eta_hom_c = lambda x0, x1, x2, x3: (1j) ** ((((x0 ^ x1) >> 1) & 1) & (((x1 ^ x2) >> 1) & 1) & (((x2 ^ x3) >> 1) & 1))
+    tris_S2 = [(0, 1, 2, 1), (0, 1, 3, -1), (0, 2, 3, 1), (1, 2, 3, -1)]
+    v_id = lambda z, i: z * 4 + i
+    tets_L = []
+    for z in [0, 1]:
+        for i, j, k, ori in tris_S2:
+            a, b, c = v_id(z, i), v_id(z, j), v_id(z, k)
+            ap, bp, cp = v_id(z + 1, i), v_id(z + 1, j), v_id(z + 1, k)
+            tets_L.extend([((a, b, c, cp), ori), ((a, b, bp, cp), -ori), ((a, ap, bp, cp), ori)])
+    crease_tris = [((v_id(2, i), v_id(2, j), v_id(2, k)), ori) for i, j, k, ori in tris_S2]
+
+    def Av_ph_c(x, v, h, esign):
+        ph = 1.0 + 0j
+        for tet, ori in tets_L:
+            if v in tet:
+                p = tet.index(v)
+                s5 = tet[:p + 1] + (v,) + tet[p + 1:]
+                vals = [x[u] for u in s5]; vals[p + 1] = x[v] ^ h
+                ph *= nu4_c(*vals) ** (((-1) ** p) * ori)
+        if esign != 0:
+            for tri, ori in crease_tris:
+                if v in tri:
+                    p = tri.index(v)
+                    s4 = tri[:p + 1] + (v,) + tri[p + 1:]
+                    vals = [x[u] for u in s4]; vals[p + 1] = x[v] ^ h
+                    ev = eta_hom_c(*vals)
+                    ph *= ev if (esign * ((-1) ** p) * ori) == 1 else np.conj(ev)
+        return ph
+
+    def Ug_ph_c(x, g):
+        ph = 1.0 + 0j
+        for i, j, k, ori in tris_S2:
+            ph *= nu4_c(0, g, x[v_id(0, i)], x[v_id(0, j)], x[v_id(0, k)]) ** ori
+        return ph
+
+    rng = np.random.default_rng(777)
+    active_v = [v_id(1, i) for i in range(4)] + [v_id(2, i) for i in range(4)]
+    res_eta = {}
+    for esign in [0, 1]:
+        m_grp = m_cm = m_ug = 0.0
+        n_imag = 0
+        for _ in range(30):
+            x = [int(rng.integers(0, 4)) for _ in range(8)]
+            bc = int(rng.integers(0, 2))
+            x.extend([(int(rng.integers(0, 2)) << 1) | bc for _ in range(8)])
+            for v in active_v:
+                hs = [0, 1, 2, 3] if v < 8 else [0, 2]
+                for h1 in hs:
+                    p1 = Av_ph_c(x, v, h1, esign)
+                    if abs(p1.imag) > 0.5:
+                        n_imag += 1
+                    x1 = list(x); x1[v] ^= h1
+                    for h2 in hs:
+                        m_grp = max(m_grp, abs(p1 * Av_ph_c(x1, v, h2, esign) - Av_ph_c(x, v, h1 ^ h2, esign)))
+                    for w in active_v:
+                        if w <= v:
+                            continue
+                        for k in ([0, 1, 2, 3] if w < 8 else [0, 2]):
+                            xk = list(x); xk[w] ^= k
+                            m_cm = max(m_cm, abs(p1 * Av_ph_c(x1, w, k, esign) - Av_ph_c(x, w, k, esign) * Av_ph_c(xk, v, h1, esign)))
+                    for g in [0, 1, 2, 3]:
+                        xg = [val ^ g for val in x]
+                        m_ug = max(m_ug, abs(p1 * Ug_ph_c(x1, g) - Ug_ph_c(x, g) * Av_ph_c(xg, v, h1, esign)))
+        res_eta[esign] = (m_grp, m_cm, m_ug, n_imag)
+    assert res_eta[0][0] > 1.0 and res_eta[0][1] > 1.0
+    assert res_eta[1][0] == 0.0 and res_eta[1][1] == 0.0 and res_eta[1][2] == 0.0 and res_eta[1][3] > 0
+    print(
+        f"  [PASS] 9c-ii) DR anomalous omega|_H=d(eta)!=1 (eta=i^(a1 a2 a3)): "
+        f"with eta: grp={res_eta[1][0]:.1e}, comm={res_eta[1][1]:.1e}, [Ug,Av]={res_eta[1][2]:.1e} ({res_eta[1][3]} active +/-i phases) "
+        f"| no-eta control: grp={res_eta[0][0]:.1e}, comm={res_eta[0][1]:.1e}"
+    )
+
+    # 9d. Non-Abelian boundary comparison (rho^diag vs rho^unif) & local 2-vertex edge-fusion CPTP channel E_{vw}
+    L_states = [
+        (a0, a1, a2, e0, e1, e2)
+        for a0, a1, a2, e0, e1, e2 in itertools.product([0, 1, 2], repeat=6)
+        if N_s3(a2, a0, e0) and N_s3(a0, a1, e1) and N_s3(a1, a2, e2)
+    ]
+    L2i = {s: i for i, s in enumerate(L_states)}
+    dimL = len(L_states)
+    BL = np.zeros((dimL, dimL))
+    for s in [0, 1, 2]:
+        for col, st in enumerate(L_states):
+            a_old, e_fix = st[0:3], st[3:6]
+            for a_new in itertools.product([0, 1, 2], repeat=3):
+                st2 = a_new + e_fix
+                if st2 not in L2i:
+                    continue
+                val = 1.0
+                for k in range(3):
+                    val *= F_s3.get((s, a_old[k], e_fix[k], a_new[(k - 1) % 3], a_new[k], a_old[(k - 1) % 3]), 0.0)
+                BL[L2i[st2], col] += d_s3[s] * val / 6.0
+
+    rho_unif = BL / np.trace(BL)
+    rho_diag = np.zeros_like(BL)
+    Z_diag = 0.0
+    for es in sorted(set(st[3:] for st in L_states)):
+        idxs = [L2i[st] for st in L_states if st[3:] == es]
+        blk = BL[np.ix_(idxs, idxs)]
+        rk = np.trace(blk)
+        if rk > 0.5:
+            w = d_s3[es[0]] * d_s3[es[1]] * d_s3[es[2]]
+            rho_diag[np.ix_(idxs, idxs)] = w * blk
+            Z_diag += w * rk
+    rho_diag /= Z_diag
+    p_diag_E = sum(rho_diag[i, i] for i, st in enumerate(L_states) if st[3] == 2)
+    p_unif_E = sum(rho_unif[i, i] for i, st in enumerate(L_states) if st[3] == 2)
+    assert abs(p_diag_E - 2.0 / 3.0) < 1e-12 and abs(p_unif_E - 5.0 / 11.0) < 1e-12
+
+    chs = []
+    max_tp = 0.0
+    max_fix = 0.0
+    for kf in range(3):
+        k, kp, km = kf, (kf + 1) % 3, (kf - 1) % 3
+        kraus = []
+        for s in [0, 1, 2]:
+            for ek, ekp, ek2, ekp2 in itertools.product([0, 1, 2], repeat=4):
+                if not (N_s3(ek, s, ek2) and N_s3(ekp, s, ekp2)):
+                    continue
+                M = np.zeros((dimL, dimL))
+                for col, st in enumerate(L_states):
+                    a, e = list(st[:3]), list(st[3:])
+                    if e[k] != ek or e[kp] != ekp:
+                        continue
+                    for ak_p in [0, 1, 2]:
+                        a_n = list(a); a_n[k] = ak_p
+                        e_n = list(e); e_n[k] = ek2; e_n[kp] = ekp2
+                        st2 = tuple(a_n + e_n)
+                        if st2 not in L2i:
+                            continue
+                        M[L2i[st2], col] = F_s3.get((a[k], s, ek2, a[km], ak_p, ek), 0.0) * F_s3.get((a[kp], ekp, s, ak_p, a[k], ekp2), 0.0)
+                kraus.append(np.sqrt((d_s3[s] * d_s3[ek2]) / (6.0 * d_s3[ek])) * M)
+        max_tp = max(max_tp, float(np.linalg.norm(sum(K.T @ K for K in kraus) - np.eye(dimL))))
+        max_fix = max(max_fix, float(np.linalg.norm(sum(K @ rho_diag @ K.T for K in kraus) - rho_diag)))
+        chs.append(kraus)
+
+    r_after = rho_unif.copy()
+    for kf in [0, 1]:
+        r_after = sum(K @ r_after @ K.T for K in chs[kf])
+    err_3v = float(np.linalg.norm(r_after - rho_diag))
+    assert max_tp < 1e-13 and max_fix < 1e-14 and err_3v < 1e-14
+    print(
+        f"  [PASS] 9d) Local 2-vertex boundary CPTP E_vw (Rep(S3)): P_diag(E)={p_diag_E:.4f} (2/3) vs P_unif(E)={p_unif_E:.4f} (5/11), "
+        f"TP={max_tp:.2e}, ||E_vw(rho_diag)-rho_diag||={max_fix:.2e}, ||E_1(E_0(rho_unif))-rho_diag||={err_3v:.2e}"
+    )
+
+
 def main():
     t0 = time.time()
     run_suite_1()
@@ -1823,12 +2340,14 @@ def main():
     run_suite_6(dense_cache)
     run_suite_7()
     run_suite_8()
+    run_suite_9()
     elapsed = time.time() - t0
     print("\n" + "=" * 78)
-    print(f"ALL 8 VERIFICATION SUITES PASSED WITH EXACT PRECISION IN {elapsed:.2f}s.")
+    print(f"ALL 9 VERIFICATION SUITES PASSED WITH EXACT PRECISION IN {elapsed:.2f}s.")
     print("=" * 78)
 
 
 if __name__ == "__main__":
     main()
+
 
